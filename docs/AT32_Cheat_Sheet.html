@@ -1,0 +1,1410 @@
+<title>AT32 Cheat Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    /* Lab-bench paper: warm neutral, deep teal accent, amber for traps */
+    --paper: #f3f2ed;
+    --panel: #fbfaf7;
+    --panel-2: #efeee8;
+    --ink: #161e1d;
+    --muted: #5c6865;
+    --line: #dcd9ce;
+    --line-strong: #c2beb0;
+    --accent: #0b5c52;
+    --accent-soft: #e0ebe6;
+    --warn: #9a4a16;
+    --warn-soft: #f7e7d7;
+    --code-bg: #ebe9e2;
+    --code-ink: #1c2826;
+    --grid: rgba(22, 30, 29, 0.05);
+    --shadow: 0 1px 2px rgba(22, 30, 29, 0.05);
+    --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #111619;
+      --panel: #171d20;
+      --panel-2: #1b2225;
+      --ink: #e6eae7;
+      --muted: #9aa5a1;
+      --line: #2a3235;
+      --line-strong: #3b4548;
+      --accent: #6cc5b4;
+      --accent-soft: #19302d;
+      --warn: #e0a066;
+      --warn-soft: #33241a;
+      --code-bg: #1c2427;
+      --code-ink: #dde5e2;
+      --grid: rgba(230, 234, 231, 0.05);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #111619;
+    --panel: #171d20;
+    --panel-2: #1b2225;
+    --ink: #e6eae7;
+    --muted: #9aa5a1;
+    --line: #2a3235;
+    --line-strong: #3b4548;
+    --accent: #6cc5b4;
+    --accent-soft: #19302d;
+    --warn: #e0a066;
+    --warn-soft: #33241a;
+    --code-bg: #1c2427;
+    --code-ink: #dde5e2;
+    --grid: rgba(230, 234, 231, 0.05);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: clamp(28px, 5vw, 60px) 96px;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- hero ---- */
+  .hero {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--panel);
+    padding: clamp(24px, 4vw, 44px);
+    margin-bottom: clamp(32px, 5vw, 56px);
+    box-shadow: var(--shadow);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4.6vw, 3.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 64ch;
+    margin: 0 0 24px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .meta span { padding-right: 18px; }
+  .meta span + span {
+    border-left: 1px solid var(--line-strong);
+    padding-left: 18px;
+  }
+
+  /* ---- layout ---- */
+  .layout {
+    display: grid;
+    grid-template-columns: 188px minmax(0, 1fr);
+    gap: 52px;
+    align-items: start;
+  }
+
+  .toc {
+    position: sticky;
+    top: 24px;
+    font-size: 13px;
+  }
+
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 5px 0 5px 11px;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    line-height: 1.35;
+  }
+
+  .toc a:hover { color: var(--accent); border-left-color: var(--accent); }
+
+  main { min-width: 0; }
+
+  section { scroll-margin-top: 24px; }
+  section + section { margin-top: clamp(40px, 6vw, 64px); }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    flex: none;
+  }
+
+  section > p {
+    color: var(--muted);
+    max-width: 66ch;
+    margin: 0 0 18px;
+  }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 26px 0 10px;
+  }
+
+  /* ---- rule cards ---- */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .rule {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+  }
+
+  .rule h3 {
+    margin: 0 0 5px;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  .rule p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .rule code {
+    color: var(--accent);
+  }
+
+  /* ---- tables ---- */
+  .tablewrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow-x: auto;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 680px;
+    font-size: 13px;
+  }
+
+  thead th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--panel-2);
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line-strong);
+    vertical-align: bottom;
+  }
+
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--panel-2); }
+
+  td code {
+    background: none;
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  th:first-child, td:first-child { width: 19%; color: var(--muted); }
+  th:last-child, td:last-child { width: 22%; color: var(--muted); font-size: 12px; }
+
+  /* ---- code cards ---- */
+  .codecard {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .codecard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .codecard-head .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .copy {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+
+  .copy:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.3px;
+    line-height: 1.62;
+    color: var(--code-ink);
+    tab-size: 2;
+  }
+
+  pre code {
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  .cm { color: var(--muted); font-style: italic; }
+  .kw { color: var(--accent); }
+
+  /* ---- callouts ---- */
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 8px 8px 0;
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .note.warn {
+    border-left-color: var(--warn);
+    background: var(--warn-soft);
+  }
+
+  .note strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .note.warn strong { color: var(--warn); }
+
+  .note p { margin: 0; }
+  .note p + p { margin-top: 6px; }
+
+  /* ---- footer ---- */
+  footer {
+    margin-top: 72px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+
+  footer code { color: var(--ink); }
+
+  @media (max-width: 940px) {
+    .layout { grid-template-columns: 1fr; gap: 28px; }
+
+    .toc {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+
+    .toc-title { width: 100%; margin-bottom: 2px; }
+
+    .toc a {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      background: var(--panel);
+    }
+
+    .toc a:hover { border-color: var(--accent); }
+  }
+
+  @media (max-width: 560px) {
+    .meta span { padding-right: 12px; }
+    .meta span + span { padding-left: 12px; }
+    pre { font-size: 11.6px; }
+    section > p { font-size: 15px; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow">Artery AT32F403A &middot; BSP driver reference</p>
+    <h1>AT32 from STM32&nbsp;HAL</h1>
+    <p class="lede">The AT32 driver layer is modeled on ST's Standard Peripheral Library, not on HAL. That one fact explains most of what follows: no handles, no <code>HAL_</code> prefix, no blocking transfer functions, and an init struct you have to fill from a known default. Every signature here was read from the headers in this project.</p>
+    <div class="meta">
+      <span>libraries/drivers/inc/</span>
+      <span>AT32F403A / AT32F407</span>
+      <span>2025 BSP</span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Sections">
+      <p class="toc-title">On this sheet</p>
+      <a href="#habits">Five habits</a>
+      <a href="#gpio">GPIO</a>
+      <a href="#clocks">Clocks and delays</a>
+      <a href="#usart">USART</a>
+      <a href="#i2c">I2C</a>
+      <a href="#timers">Timers</a>
+      <a href="#adc">ADC</a>
+      <a href="#irq">Interrupts</a>
+      <a href="#workbench">Work Bench</a>
+      <a href="#swap">Symbol swap</a>
+    </nav>
+
+    <main>
+
+      <section id="habits">
+        <h2>Five habits that replace HAL muscle memory</h2>
+        <p>Once these five are automatic, the rest of the API reads like STM32F1 code with different spelling.</p>
+
+        <div class="rules">
+          <div class="rule">
+            <h3>Drop the prefix</h3>
+            <p>Functions are lowercase and peripheral-first: <code>usart_data_transmit</code>, <code>tmr_channel_value_set</code>. Configuration verbs are <code>init</code>, <code>config</code>, <code>set</code>, <code>enable</code>.</p>
+          </div>
+          <div class="rule">
+            <h3>No handles</h3>
+            <p>Pass the instance macro directly. <code>HAL_UART_Transmit(&amp;huart1, &hellip;)</code> becomes <code>usart_data_transmit(USART1, &hellip;)</code>. There is no <code>UART_HandleTypeDef</code> equivalent.</p>
+          </div>
+          <div class="rule">
+            <h3>Init structs are yours to clear</h3>
+            <p>Call <code>xxx_default_para_init(&amp;s)</code> before filling it. CubeMX zeroes the handle for you; here the struct on your stack is garbage.</p>
+          </div>
+          <div class="rule">
+            <h3>TRUE / FALSE, not ENABLE</h3>
+            <p>Enable calls take <code>confirm_state</code>. Reads return <code>flag_status</code>: <code>SET</code> or <code>RESET</code>. Both are defined in the CMSIS device header.</p>
+          </div>
+          <div class="rule">
+            <h3>Enable last</h3>
+            <p>Clock, then pins, then peripheral config, then <code>xxx_enable(x, TRUE)</code>. ADC is the exception: calibrate after enabling.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Naming tells you the layer</strong>
+          <p><code>xxx_init</code> and <code>xxx_default_para_init</code> configure a peripheral once. <code>xxx_flag_get</code>, <code>xxx_interrupt_enable</code> and <code>xxx_data_*</code> are the runtime layer. If a name starts with the peripheral, it belongs to a header named after it, for example <code>at32f403a_407_usart.h</code>.</p>
+        </div>
+      </section>
+
+      <section id="gpio">
+        <h2>GPIO</h2>
+        <p><code>gpio_init_type</code> replaces <code>GPIO_InitTypeDef</code>. The write and read calls are the ones you will type most.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Clock the port</td>
+                <td><code>__HAL_RCC_GPIOA_CLK_ENABLE()</code></td>
+                <td><code>crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, TRUE)</code></td>
+                <td><code>gpio_init</code> will not do this</td>
+              </tr>
+              <tr>
+                <td>Init a pin</td>
+                <td><code>HAL_GPIO_Init(GPIOA, &amp;init)</code></td>
+                <td><code>gpio_init(GPIOA, &amp;gpio_init_struct)</code></td>
+                <td>Fill defaults first</td>
+              </tr>
+              <tr>
+                <td>Set high</td>
+                <td><code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET)</code></td>
+                <td><code>gpio_bits_set(GPIOA, GPIO_PINS_5)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Set low</td>
+                <td><code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET)</code></td>
+                <td><code>gpio_bits_reset(GPIOA, GPIO_PINS_5)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Set from a variable</td>
+                <td><code>HAL_GPIO_WritePin(port, pin, state)</code></td>
+                <td><code>gpio_bits_write(GPIOA, GPIO_PINS_5, state)</code></td>
+                <td><code>state</code> is <code>TRUE</code>/<code>FALSE</code></td>
+              </tr>
+              <tr>
+                <td>Toggle</td>
+                <td><code>HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5)</code></td>
+                <td><code>gpio_bits_toggle(GPIOA, GPIO_PINS_5)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Read one pin</td>
+                <td><code>HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0)</code></td>
+                <td><code>gpio_input_data_bit_read(GPIOA, GPIO_PINS_0)</code></td>
+                <td>Compare with <code>SET</code></td>
+              </tr>
+              <tr>
+                <td>Read the port</td>
+                <td><code>GPIOA-&gt;IDR</code></td>
+                <td><code>gpio_input_data_read(GPIOA)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Write the port</td>
+                <td><code>GPIOA-&gt;ODR = 0x00FF</code></td>
+                <td><code>gpio_port_write(GPIOA, 0x00FF)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Deinit</td>
+                <td><code>HAL_GPIO_DeInit(GPIOA, pin)</code></td>
+                <td><code>gpio_reset(GPIOA)</code></td>
+                <td>Whole port, no per-pin version</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Mode mapping</h3>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>HAL mode</th><th>AT32 fields</th><th>Value</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Output push-pull</td>
+                <td><code>gpio_mode</code><br><code>gpio_out_type</code></td>
+                <td><code>GPIO_MODE_OUTPUT</code><br><code>GPIO_OUTPUT_PUSH_PULL</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Output open-drain</td>
+                <td><code>gpio_out_type</code></td>
+                <td><code>GPIO_OUTPUT_OPEN_DRAIN</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Input with pull-up</td>
+                <td><code>gpio_mode</code><br><code>gpio_pull</code></td>
+                <td><code>GPIO_MODE_INPUT</code><br><code>GPIO_PULL_UP</code></td>
+                <td>Also <code>GPIO_PULL_DOWN</code>, <code>GPIO_PULL_NONE</code></td>
+              </tr>
+              <tr>
+                <td>Analog</td>
+                <td><code>gpio_mode</code></td>
+                <td><code>GPIO_MODE_ANALOG</code></td>
+                <td>Required for ADC pins</td>
+              </tr>
+              <tr>
+                <td>Alternate function</td>
+                <td><code>gpio_mode</code></td>
+                <td><code>GPIO_MODE_MUX</code></td>
+                <td>Then remap the peripheral, see below</td>
+              </tr>
+              <tr>
+                <td>Speed <code>FREQ_LOW</code> to <code>FREQ_VERY_HIGH</code></td>
+                <td><code>gpio_drive_strength</code></td>
+                <td><code>GPIO_DRIVE_STRENGTH_MODERATE</code><br><code>GPIO_DRIVE_STRENGTH_STRONGER</code></td>
+                <td>Only two levels exist here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">PA5 as push-pull output</span>
+            <button class="copy" data-copy="gpio-init" type="button" aria-label="Copy the GPIO example">Copy</button>
+          </div>
+<pre id="gpio-init"><code>crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, TRUE);
+
+gpio_init_type gpio_init_struct;
+gpio_default_para_init(&amp;gpio_init_struct);
+
+gpio_init_struct.gpio_pins           = GPIO_PINS_5;
+gpio_init_struct.gpio_mode           = GPIO_MODE_OUTPUT;
+gpio_init_struct.gpio_out_type       = GPIO_OUTPUT_PUSH_PULL;
+gpio_init_struct.gpio_pull           = GPIO_PULL_NONE;
+gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
+gpio_init(GPIOA, &amp;gpio_init_struct);
+
+gpio_bits_set(GPIOA, GPIO_PINS_5);   <span class="cm">/* init leaves the pin low; set it after */</span></code></pre>
+        </div>
+
+        <div class="note warn">
+          <strong>Traps</strong>
+          <p><code>GPIO_PINS_5</code> has an extra S. It is a bit mask, so <code>GPIO_PINS_0 | GPIO_PINS_1</code> configures both pins in one call.</p>
+          <p>Alternate function is not a mode value. Set <code>GPIO_MODE_MUX</code> on the pin, then route the peripheral with <code>gpio_pin_remap_config()</code>.</p>
+        </div>
+
+        <h3>Remap is not a Boolean</h3>
+        <p>STM32 remapping is on or off. AT32 gives each peripheral numbered mux routes, and the default route needs no call at all.</p>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Moving USART1 to PB6/PB7</span>
+            <button class="copy" data-copy="gpio-mux" type="button" aria-label="Copy the mux example">Copy</button>
+          </div>
+<pre id="gpio-mux"><code><span class="cm">/* no call needed for the default pins */</span>
+gpio_pin_remap_config(USART1_GMUX_0001, TRUE);   <span class="cm">/* USART1_TX=PB6, USART1_RX=PB7 */</span>
+gpio_pin_remap_config(TMR2_GMUX_10, TRUE);       <span class="cm">/* TMR2_CH1=PA0, CH2=PA1, CH3=PB10, CH4=PB11 */</span></code></pre>
+        </div>
+        <p>The options are named after their bit values, for example <code>SPI1_MUX_01</code>, <code>SPI1_MUX_10</code>, <code>SPI1_MUX_11</code>. Each header comment lists the pins for every option, so check <code>at32f403a_407_gpio.h</code> rather than guessing.</p>
+      </section>
+
+      <section id="clocks">
+        <h2>Clocks and delays</h2>
+        <p>Clocks live in CRM, not RCC. Peripheral gating is one call, and the system clock tree is generated by Work Bench.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Peripheral clock</td>
+                <td><code>__HAL_RCC_USART1_CLK_ENABLE()</code></td>
+                <td><code>crm_periph_clock_enable(CRM_USART1_PERIPH_CLOCK, TRUE)</code></td>
+                <td>Every <code>CRM_x_PERIPH_CLOCK</code> follows this pattern</td>
+              </tr>
+              <tr>
+                <td>Read clock frequencies</td>
+                <td><code>HAL_RCC_GetHCLKFreq()</code></td>
+                <td><code>crm_clocks_freq_get(&amp;f)</code></td>
+                <td>Fields: <code>sclk_freq</code>, <code>ahb_freq</code>, <code>apb1_freq</code>, <code>apb2_freq</code>, <code>adc_freq</code></td>
+              </tr>
+              <tr>
+                <td>System clock init</td>
+                <td><code>SystemClock_Config()</code></td>
+                <td><code>wk_system_clock_config()</code></td>
+                <td>Generated in <code>wk_system.c</code></td>
+              </tr>
+              <tr>
+                <td>PLL setup</td>
+                <td><code>HAL_RCC_OscConfig()</code> + <code>HAL_RCC_ClockConfig()</code></td>
+                <td><code>crm_pll_config()</code>, <code>crm_sysclk_switch()</code></td>
+                <td>Prefer changing it in Work Bench</td>
+              </tr>
+              <tr>
+                <td>ADC clock divider</td>
+                <td><code>HAL_RCC_ADC_CONFIG</code></td>
+                <td><code>crm_adc_clock_div_set(CRM_ADC_DIV_6)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Millisecond delay</td>
+                <td><code>HAL_Delay(10)</code></td>
+                <td><code>wk_delay_ms(10)</code></td>
+                <td>Project helper, not a driver call</td>
+              </tr>
+              <tr>
+                <td>Microsecond delay</td>
+                <td>none</td>
+                <td><code>wk_delay_us(5)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Tick counter</td>
+                <td><code>HAL_GetTick()</code></td>
+                <td>none</td>
+                <td>See below</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note warn">
+          <strong>No HAL_GetTick here</strong>
+          <p><code>wk_timebase_init()</code> configures SysTick as a free-running down counter and <code>wk_delay_us()</code> spin-waits on <code>SysTick-&gt;VAL</code>. Nothing increments a millisecond counter. If you need timeouts or elapsed-time logic, increment a <code>volatile uint32_t</code> in the generated <code>SysTick_Handler</code> in <code>at32f403a_407_int.c</code>.</p>
+        </div>
+      </section>
+
+      <section id="usart">
+        <h2>USART</h2>
+        <p>Configuration happens in layers and the peripheral is enabled last. The driver has no blocking transmit function, so you write the flag loop yourself.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Init</td>
+                <td><code>HAL_UART_Init(&amp;huart1)</code></td>
+                <td><code>usart_init(USART1, baud, USART_DATA_8BITS, USART_STOP_1_BIT)</code></td>
+                <td>Parity, flow control and enable are separate calls</td>
+              </tr>
+              <tr>
+                <td>Send bytes</td>
+                <td><code>HAL_UART_Transmit(&amp;huart1, buf, len, t)</code></td>
+                <td>Flag loop, see code</td>
+                <td>Wait on <code>USART_TDBE_FLAG</code>, then <code>USART_TDC_FLAG</code></td>
+              </tr>
+              <tr>
+                <td>Receive a byte</td>
+                <td><code>HAL_UART_Receive(&amp;huart1, &amp;b, 1, t)</code></td>
+                <td>Wait <code>USART_RDBF_FLAG</code>, then <code>usart_data_receive(USART1)</code></td>
+                <td>No length argument, one word at a time</td>
+              </tr>
+              <tr>
+                <td>Send interrupt</td>
+                <td><code>HAL_UART_Transmit_IT()</code></td>
+                <td><code>usart_interrupt_enable(USART1, USART_TDBE_INT, TRUE)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Receive interrupt</td>
+                <td><code>HAL_UART_Receive_IT()</code></td>
+                <td><code>usart_interrupt_enable(USART1, USART_RDBF_INT, TRUE)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Receive callback</td>
+                <td><code>HAL_UART_RxCpltCallback()</code></td>
+                <td><code>USART1_IRQHandler()</code></td>
+                <td>Check the flag yourself</td>
+              </tr>
+              <tr>
+                <td>DMA</td>
+                <td><code>HAL_UART_Receive_DMA()</code></td>
+                <td><code>usart_dma_receiver_enable(USART1, TRUE)</code></td>
+                <td>You still configure the DMA channel</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">USART1 init on PB6/PB7</span>
+            <button class="copy" data-copy="usart-init" type="button" aria-label="Copy the USART init example">Copy</button>
+          </div>
+<pre id="usart-init"><code>gpio_init_type gpio_init_struct;
+gpio_default_para_init(&amp;gpio_init_struct);
+
+<span class="cm">/* TX is alternate function, RX is a plain input */</span>
+gpio_init_struct.gpio_pins           = GPIO_PINS_6;
+gpio_init_struct.gpio_mode           = GPIO_MODE_MUX;
+gpio_init_struct.gpio_out_type       = GPIO_OUTPUT_PUSH_PULL;
+gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
+gpio_init(GPIOB, &amp;gpio_init_struct);
+
+gpio_init_struct.gpio_pins = GPIO_PINS_7;
+gpio_init_struct.gpio_mode = GPIO_MODE_INPUT;
+gpio_init(GPIOB, &amp;gpio_init_struct);
+
+gpio_pin_remap_config(USART1_GMUX_0001, TRUE);
+
+usart_init(USART1, 115200, USART_DATA_8BITS, USART_STOP_1_BIT);
+usart_parity_selection_config(USART1, USART_PARITY_NONE);
+usart_transmitter_enable(USART1, TRUE);
+usart_receiver_enable(USART1, TRUE);
+usart_hardware_flow_control_set(USART1, USART_HARDWARE_FLOW_NONE);
+usart_enable(USART1, TRUE);</code></pre>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Blocking send, receive, and printf</span>
+            <button class="copy" data-copy="usart-io" type="button" aria-label="Copy the USART I/O example">Copy</button>
+          </div>
+<pre id="usart-io"><code>void uart_send(const uint8_t *buf, uint32_t len)
+{
+  for (uint32_t i = 0; i &lt; len; i++)
+  {
+    while (usart_flag_get(USART1, USART_TDBE_FLAG) == RESET);
+    usart_data_transmit(USART1, buf[i]);
+  }
+  while (usart_flag_get(USART1, USART_TDC_FLAG) == RESET);  <span class="cm">/* last byte out */</span>
+}
+
+uint8_t uart_read(void)
+{
+  while (usart_flag_get(USART1, USART_RDBF_FLAG) == RESET);
+  return (uint8_t)usart_data_receive(USART1);
+}
+
+<span class="cm">/* _write() is already weak in project/src/syscalls.c.
+   Define this hook and printf("...") works. */</span>
+int __io_putchar(int ch)
+{
+  while (usart_flag_get(USART1, USART_TDBE_FLAG) == RESET);
+  usart_data_transmit(USART1, (uint16_t)ch);
+  return ch;
+}</code></pre>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Receive interrupt</span>
+            <button class="copy" data-copy="usart-irq" type="button" aria-label="Copy the USART interrupt example">Copy</button>
+          </div>
+<pre id="usart-irq"><code>usart_interrupt_enable(USART1, USART_RDBF_INT, TRUE);
+nvic_irq_enable(USART1_IRQn, 0, 0);
+
+<span class="cm">/* project/src/at32f403a_407_int.c */</span>
+void USART1_IRQHandler(void)
+{
+  if (usart_flag_get(USART1, USART_RDBF_FLAG) != RESET)
+  {
+    uint8_t b = (uint8_t)usart_data_receive(USART1);
+    <span class="cm">/* handle byte */</span>
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="i2c">
+        <h2>I2C</h2>
+        <p>This is the biggest culture shock. HAL's timestamped <code>Master_Transmit</code> has no counterpart, so you drive start, address, data and stop yourself.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Init</td>
+                <td><code>HAL_I2C_Init(&amp;hi2c1)</code></td>
+                <td><code>i2c_init(I2C1, I2C_FSMODE_DUTY_2_1, 100000)</code></td>
+                <td>Speed in Hz, like HAL</td>
+              </tr>
+              <tr>
+                <td>Master transmit</td>
+                <td><code>HAL_I2C_Master_Transmit()</code></td>
+                <td>Sequence: start, address, data, stop</td>
+                <td>See code</td>
+              </tr>
+              <tr>
+                <td>Register write</td>
+                <td><code>HAL_I2C_Mem_Write()</code></td>
+                <td>Same sequence with an extra data byte</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Device ready check</td>
+                <td><code>HAL_I2C_IsDeviceReady()</code></td>
+                <td>Start + address, inspect <code>I2C_ACKFAIL_FLAG</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Error flags</td>
+                <td><code>HAL_I2C_GetError()</code></td>
+                <td><code>i2c_flag_get(I2C1, I2C_BUSERR_FLAG)</code></td>
+                <td>Also <code>I2C_ARLOST_FLAG</code>, <code>I2C_OUF_FLAG</code>, <code>I2C_TMOUT_FLAG</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Write one register, 100 kHz</span>
+            <button class="copy" data-copy="i2c-write" type="button" aria-label="Copy the I2C example">Copy</button>
+          </div>
+<pre id="i2c-write"><code>i2c_init(I2C1, I2C_FSMODE_DUTY_2_1, 100000);
+i2c_own_address1_set(I2C1, I2C_ADDRESS_MODE_7BIT, 0);
+i2c_ack_enable(I2C1, TRUE);
+i2c_clock_stretch_enable(I2C1, TRUE);
+i2c_enable(I2C1, TRUE);
+
+int i2c_write_reg(uint8_t dev, uint8_t reg, uint8_t val)
+{
+  i2c_start_generate(I2C1);
+  while (i2c_flag_get(I2C1, I2C_STARTF_FLAG) == RESET);
+
+  <span class="cm">/* i2c_7bit_address_send masks bit 0 itself: pass dev &lt;&lt; 1, exactly like HAL */</span>
+  i2c_7bit_address_send(I2C1, dev &lt;&lt; 1, I2C_DIRECTION_TRANSMIT);
+  while (i2c_flag_get(I2C1, I2C_ADDR7F_FLAG) == RESET);
+
+  if (i2c_flag_get(I2C1, I2C_ACKFAIL_FLAG) == SET)
+  {
+    i2c_flag_clear(I2C1, I2C_ACKFAIL_FLAG);
+    i2c_stop_generate(I2C1);
+    return 1;
+  }
+
+  while (i2c_flag_get(I2C1, I2C_TDBE_FLAG) == RESET);
+  i2c_data_send(I2C1, reg);
+
+  while (i2c_flag_get(I2C1, I2C_TDBE_FLAG) == RESET);
+  i2c_data_send(I2C1, val);
+
+  while (i2c_flag_get(I2C1, I2C_TDC_FLAG) == RESET);
+  i2c_stop_generate(I2C1);
+  return 0;
+}</code></pre>
+        </div>
+
+        <div class="note warn">
+          <strong>Every wait is unbounded</strong>
+          <p>None of those <code>while</code> loops time out. A stuck bus or a held SCL hangs the code forever, which on a motor or buck loop is worse than an error return. Wrap the waits in a deadline using the tick counter you added to <code>SysTick_Handler</code>, and bail out with <code>i2c_stop_generate()</code>.</p>
+        </div>
+      </section>
+
+      <section id="timers">
+        <h2>Timers</h2>
+        <p><code>TIM</code> is spelled <code>TMR</code>. Period and prescaler arguments are the register values, not the HAL struct fields.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Base init</td>
+                <td><code>HAL_TIM_Base_Init(&amp;htim)</code></td>
+                <td><code>tmr_base_init(TMR1, period, div)</code></td>
+                <td>Sets PR and DIV directly</td>
+              </tr>
+              <tr>
+                <td>Set prescaler</td>
+                <td><code>__HAL_TIM_SET_PRESCALER</code></td>
+                <td><code>tmr_div_value_set(TMR1, div)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Set auto-reload</td>
+                <td><code>__HAL_TIM_SET_AUTORELOAD</code></td>
+                <td><code>tmr_period_value_set(TMR1, pr)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Set compare</td>
+                <td><code>__HAL_TIM_SET_COMPARE</code></td>
+                <td><code>tmr_channel_value_set(TMR1, TMR_SELECT_CHANNEL_1, v)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Read counter</td>
+                <td><code>__HAL_TIM_GET_COUNTER</code></td>
+                <td><code>tmr_counter_value_get(TMR1)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Start PWM</td>
+                <td><code>HAL_TIM_PWM_Start(&amp;htim, ch)</code></td>
+                <td><code>tmr_output_enable()</code> + <code>tmr_counter_enable()</code></td>
+                <td><code>oc_output_state = TRUE</code> is the channel enable</td>
+              </tr>
+              <tr>
+                <td>Period interrupt</td>
+                <td><code>HAL_TIM_Base_Start_IT()</code></td>
+                <td><code>tmr_interrupt_enable(TMR2, TMR_OVF_INT, TRUE)</code></td>
+                <td>Plus <code>nvic_irq_enable</code></td>
+              </tr>
+              <tr>
+                <td>Period elapsed callback</td>
+                <td><code>HAL_TIM_PeriodElapsedCallback()</code></td>
+                <td><code>TMR2_GLOBAL_IRQHandler()</code></td>
+                <td>Check and clear <code>TMR_OVF_FLAG</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">PWM on TMR2 channel 3, PB10</span>
+            <button class="copy" data-copy="tmr-pwm" type="button" aria-label="Copy the timer PWM example">Copy</button>
+          </div>
+<pre id="tmr-pwm"><code>gpio_init_type gpio_init_struct;
+tmr_output_config_type tmr_output_struct;
+
+gpio_default_para_init(&amp;gpio_init_struct);
+gpio_init_struct.gpio_pins           = GPIO_PINS_10;
+gpio_init_struct.gpio_mode           = GPIO_MODE_MUX;
+gpio_init_struct.gpio_out_type       = GPIO_OUTPUT_PUSH_PULL;
+gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
+gpio_init(GPIOB, &amp;gpio_init_struct);
+
+gpio_pin_remap_config(TMR2_GMUX_10, TRUE);
+
+<span class="cm">/* 240 MHz / (0+1) / (2399+1) = 100 kHz update rate */</span>
+tmr_base_init(TMR2, 2399, 0);
+tmr_cnt_dir_set(TMR2, TMR_COUNT_UP);
+
+tmr_output_struct.oc_mode          = TMR_OUTPUT_CONTROL_PWM_MODE_A;
+tmr_output_struct.oc_output_state  = TRUE;    <span class="cm">/* channel output on */</span>
+tmr_output_struct.oc_polarity      = TMR_OUTPUT_ACTIVE_HIGH;
+tmr_output_struct.oc_idle_state    = FALSE;
+tmr_output_struct.occ_output_state = FALSE;
+tmr_output_struct.occ_polarity     = TMR_OUTPUT_ACTIVE_HIGH;
+tmr_output_struct.occ_idle_state   = FALSE;
+tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_3, &amp;tmr_output_struct);
+
+tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_3, 1200);   <span class="cm">/* 50% duty */</span>
+tmr_output_enable(TMR2, TRUE);
+tmr_counter_enable(TMR2, TRUE);</code></pre>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Update interrupt on TMR2</span>
+            <button class="copy" data-copy="tmr-irq" type="button" aria-label="Copy the timer interrupt example">Copy</button>
+          </div>
+<pre id="tmr-irq"><code>tmr_interrupt_enable(TMR2, TMR_OVF_INT, TRUE);
+nvic_irq_enable(TMR2_GLOBAL_IRQn, 0, 0);
+
+void TMR2_GLOBAL_IRQHandler(void)
+{
+  if (tmr_flag_get(TMR2, TMR_OVF_FLAG) != RESET)
+  {
+    tmr_flag_clear(TMR2, TMR_OVF_FLAG);
+    <span class="cm">/* work */</span>
+  }
+}</code></pre>
+        </div>
+
+        <div class="note warn">
+          <strong>TMR1 has four vectors, not one</strong>
+          <p>TMR1 splits into <code>TMR1_OVF_TMR10_IRQn</code>, <code>TMR1_CH_IRQn</code>, <code>TMR1_BRK_TMR9_IRQn</code> and <code>TMR1_TRG_HALL_TMR11_IRQn</code>, with matching handler names. TMR2 through TMR5 each have a single <code>TMRx_GLOBAL_IRQn</code>. Enable the one that matches the event you care about.</p>
+        </div>
+      </section>
+
+      <section id="adc">
+        <h2>ADC</h2>
+        <p>One ordinary channel, software-triggered, calibrated, read by polling. That covers most bench and power work.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Base config</td>
+                <td><code>HAL_ADC_Init()</code></td>
+                <td><code>adc_base_config(ADC1, &amp;s)</code></td>
+                <td>Fill from <code>adc_base_default_para_init</code></td>
+              </tr>
+              <tr>
+                <td>Channel config</td>
+                <td><code>HAL_ADC_ConfigChannel()</code></td>
+                <td><code>adc_ordinary_channel_set(ADC1, ADC_CHANNEL_0, 1, ADC_SAMPLETIME_1_5)</code></td>
+                <td>Sequence rank is the third argument</td>
+              </tr>
+              <tr>
+                <td>Start conversion</td>
+                <td><code>HAL_ADC_Start()</code></td>
+                <td><code>adc_ordinary_software_trigger_enable(ADC1, TRUE)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Wait for conversion</td>
+                <td><code>HAL_ADC_PollForConversion()</code></td>
+                <td>Wait <code>ADC_CCE_FLAG</code></td>
+                <td>Channels conversion end</td>
+              </tr>
+              <tr>
+                <td>Read value</td>
+                <td><code>HAL_ADC_GetValue()</code></td>
+                <td><code>adc_ordinary_conversion_data_get(ADC1)</code></td>
+                <td>Right-aligned 12 bit by default</td>
+              </tr>
+              <tr>
+                <td>Calibration</td>
+                <td><code>HAL_ADCEx_Calibration_Start()</code></td>
+                <td><code>adc_calibration_init()</code> + <code>adc_calibration_start()</code></td>
+                <td>Not optional, see code</td>
+              </tr>
+              <tr>
+                <td>DMA</td>
+                <td><code>HAL_ADC_Start_DMA()</code></td>
+                <td><code>adc_dma_mode_enable(ADC1, TRUE)</code></td>
+                <td>DMA channel configured separately</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Single read on ADC1 channel 0</span>
+            <button class="copy" data-copy="adc-read" type="button" aria-label="Copy the ADC example">Copy</button>
+          </div>
+<pre id="adc-read"><code><span class="cm">/* PA0 must be GPIO_MODE_ANALOG */</span>
+adc_base_config_type adc_base_struct;
+adc_base_default_para_init(&amp;adc_base_struct);
+adc_base_struct.sequence_mode            = FALSE;
+adc_base_struct.repeat_mode              = FALSE;
+adc_base_struct.data_align               = ADC_RIGHT_ALIGNMENT;
+adc_base_struct.ordinary_channel_length  = 1;
+adc_base_config(ADC1, &amp;adc_base_struct);
+
+adc_ordinary_channel_set(ADC1, ADC_CHANNEL_0, 1, ADC_SAMPLETIME_1_5);
+adc_ordinary_conversion_trigger_set(ADC1, ADC12_ORDINARY_TRIG_SOFTWARE, TRUE);
+
+crm_adc_clock_div_set(CRM_ADC_DIV_6);
+adc_enable(ADC1, TRUE);
+
+<span class="cm">/* calibration is mandatory on this part, after enabling */</span>
+adc_calibration_init(ADC1);
+while (adc_calibration_init_status_get(ADC1));
+adc_calibration_start(ADC1);
+while (adc_calibration_status_get(ADC1));
+
+uint16_t adc_read(void)
+{
+  adc_ordinary_software_trigger_enable(ADC1, TRUE);
+  while (adc_flag_get(ADC1, ADC_CCE_FLAG) == RESET);
+  adc_flag_clear(ADC1, ADC_CCE_FLAG);
+  return adc_ordinary_conversion_data_get(ADC1);
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="irq">
+        <h2>Interrupts</h2>
+        <p>Priority and enable collapse into a single call. External lines use EXINT and the same grouped vectors as STM32.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Intent</th><th>STM32 HAL</th><th>AT32 BSP</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Set priority and enable</td>
+                <td><code>HAL_NVIC_SetPriority()</code> + <code>HAL_NVIC_EnableIRQ()</code></td>
+                <td><code>nvic_irq_enable(USART1_IRQn, 0, 0)</code></td>
+                <td>Arguments are preempt, then sub</td>
+              </tr>
+              <tr>
+                <td>Disable</td>
+                <td><code>HAL_NVIC_DisableIRQ()</code></td>
+                <td><code>nvic_irq_disable(irqn)</code></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Priority grouping</td>
+                <td><code>HAL_NVIC_SetPriorityGrouping()</code></td>
+                <td><code>nvic_priority_group_config(NVIC_PRIORITY_GROUP_4)</code></td>
+                <td>CubeMX normally handles this</td>
+              </tr>
+              <tr>
+                <td>EXTI callback</td>
+                <td><code>HAL_GPIO_EXTI_Callback()</code></td>
+                <td><code>EXINT0_IRQHandler()</code></td>
+                <td>Per-line-group handler</td>
+              </tr>
+              <tr>
+                <td>Read pending flag</td>
+                <td><code>__HAL_GPIO_EXTI_GET_IT()</code></td>
+                <td><code>exint_flag_get(EXINT_LINE_0)</code></td>
+                <td>Also <code>exint_interrupt_flag_get()</code></td>
+              </tr>
+              <tr>
+                <td>Clear pending</td>
+                <td><code>__HAL_GPIO_EXTI_CLEAR_IT()</code></td>
+                <td><code>exint_flag_clear(EXINT_LINE_0)</code></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="codecard">
+          <div class="codecard-head">
+            <span class="label">Falling edge on PA0</span>
+            <button class="copy" data-copy="exint" type="button" aria-label="Copy the EXINT example">Copy</button>
+          </div>
+<pre id="exint"><code>gpio_init_type gpio_init_struct;
+gpio_default_para_init(&amp;gpio_init_struct);
+gpio_init_struct.gpio_pins = GPIO_PINS_0;
+gpio_init_struct.gpio_mode = GPIO_MODE_INPUT;
+gpio_init_struct.gpio_pull = GPIO_PULL_UP;
+gpio_init(GPIOA, &amp;gpio_init_struct);
+
+gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE0);
+
+exint_init_type exint_struct;
+exint_default_para_init(&amp;exint_struct);
+exint_struct.line_select   = EXINT_LINE_0;
+exint_struct.line_mode     = EXINT_LINE_INTERRUPT;
+exint_struct.line_polarity = EXINT_TRIGGER_FALLING_EDGE;
+exint_struct.line_enable   = TRUE;
+exint_init(&amp;exint_struct);
+
+nvic_irq_enable(EXINT0_IRQn, 0, 0);
+
+void EXINT0_IRQHandler(void)
+{
+  if (exint_flag_get(EXINT_LINE_0) != RESET)
+  {
+    exint_flag_clear(EXINT_LINE_0);
+    <span class="cm">/* what HAL_GPIO_EXTI_Callback used to do */</span>
+  }
+}</code></pre>
+        </div>
+
+        <div class="note warn">
+          <strong>Two things to check before EXINT works</strong>
+          <p><code>EXINT_MODULE_ENABLED</code> is commented out in this project's <code>at32f403a_407_conf.h</code>. Uncomment it, or the driver will not build in.</p>
+          <p>Lines 0 to 4 have individual vectors. Lines 5 to 9 share <code>EXINT9_5_IRQHandler</code>, and lines 10 to 15 share <code>EXINT15_10_IRQHandler</code>, exactly like STM32's <code>EXTI9_5</code>. One handler must sort out which pin fired.</p>
+        </div>
+      </section>
+
+      <section id="workbench">
+        <h2>Work Bench is your CubeMX</h2>
+        <p>AT32 Work Bench generates the init code and keeps your edits only inside marked regions. Learn where things live before you write a line.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>File</th><th>What it holds</th><th>Safe to edit?</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>*.ATWP</code></td>
+                <td>The Work Bench project, pinout and clock tree</td>
+                <td>The source of truth</td>
+                <td>Regenerate from here instead of editing output</td>
+              </tr>
+              <tr>
+                <td><code>project/src/wk_*.c</code></td>
+                <td>One initializer per peripheral, <code>wk_usart1_init()</code> and friends</td>
+                <td>Only between <code>add user code</code> markers</td>
+                <td>Everything else is overwritten</td>
+              </tr>
+              <tr>
+                <td><code>at32f403a_407_wk_config.c</code></td>
+                <td>Clock tree, peripheral clock gating, NVIC setup</td>
+                <td>No</td>
+                <td>Change it in Work Bench</td>
+              </tr>
+              <tr>
+                <td><code>at32f403a_407_conf.h</code></td>
+                <td>Module enables, HEXT frequency and startup timeout</td>
+                <td>Yes</td>
+                <td>Uncomment a module to compile its driver</td>
+              </tr>
+              <tr>
+                <td><code>at32f403a_407_int.c</code></td>
+                <td>All interrupt handlers and the SysTick hook</td>
+                <td>Between markers</td>
+                <td>Add your tick counter here</td>
+              </tr>
+              <tr>
+                <td><code>libraries/drivers/inc/</code></td>
+                <td>One header per peripheral, all prototypes and enum values</td>
+                <td>Read it, never edit it</td>
+                <td>This is the real reference</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          <strong>The markers are the contract</strong>
+          <p><code>/* add user code begin usart1_init 2 */</code> and <code>/* add user code end usart1_init 2 */</code> wrap space the generator preserves. Code outside them disappears the next time you hit generate, and it will not warn you.</p>
+        </div>
+      </section>
+
+      <section id="swap">
+        <h2>Symbol swap table</h2>
+        <p>The lines you will type, and what to type instead. Keep this one open while porting.</p>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>You type</th><th>AT32 spelling</th><th>Why</th><th>Where</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>HAL_Init()</code></td><td>nothing</td><td>Startup code and <code>SystemInit</code> do it</td><td>startup</td></tr>
+              <tr><td><code>GPIO_PIN_5</code></td><td><code>GPIO_PINS_5</code></td><td>Extra S</td><td>gpio.h</td></tr>
+              <tr><td><code>GPIO_InitTypeDef</code></td><td><code>gpio_init_type</code></td><td>snake_case types</td><td>gpio.h</td></tr>
+              <tr><td><code>GPIO_PIN_SET</code></td><td><code>TRUE</code> or <code>SET</code></td><td><code>TRUE</code> for writes, <code>SET</code> for reads</td><td>def.h</td></tr>
+              <tr><td><code>HAL_StatusTypeDef</code></td><td><code>error_status</code>, <code>flag_status</code></td><td>Two different returns</td><td>def.h</td></tr>
+              <tr><td><code>__HAL_RCC_X_CLK_ENABLE()</code></td><td><code>crm_periph_clock_enable(CRM_X_PERIPH_CLOCK, TRUE)</code></td><td>No macro layer</td><td>crm.h</td></tr>
+              <tr><td><code>HAL_Delay(10)</code></td><td><code>wk_delay_ms(10)</code></td><td>Project helper</td><td>wk_system.c</td></tr>
+              <tr><td><code>HAL_GetTick()</code></td><td>none</td><td>Add a counter to SysTick</td><td>int.c</td></tr>
+              <tr><td><code>huart1.Instance</code></td><td><code>USART1</code></td><td>No handle layer</td><td>usart.h</td></tr>
+              <tr><td><code>TIM1</code></td><td><code>TMR1</code></td><td>R is silent</td><td>tmr.h</td></tr>
+              <tr><td><code>__HAL_TIM_SET_COMPARE</code></td><td><code>tmr_channel_value_set</code></td><td>Function, not macro</td><td>tmr.h</td></tr>
+              <tr><td><code>HAL_UART_Transmit()</code></td><td>flag loop around <code>usart_data_transmit</code></td><td>No blocking driver call</td><td>usart.h</td></tr>
+              <tr><td><code>HAL_I2C_Master_Transmit()</code></td><td>start, address, data, stop</td><td>No transfer driver</td><td>i2c.h</td></tr>
+              <tr><td><code>HAL_GPIO_EXTI_Callback()</code></td><td><code>EXINTx_IRQHandler()</code></td><td>Handler, not callback</td><td>int.c</td></tr>
+              <tr><td><code>__HAL_AFIO_REMAP_*</code></td><td><code>gpio_pin_remap_config(X_GMUX_n, TRUE)</code></td><td>Numbered mux routes</td><td>gpio.h</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <p>Every signature and constant here comes from <code>libraries/drivers/inc/</code> and the Work Bench output in <code>project/src/</code> in this repository. The BSP is the <em>2025 Artery</em> release for AT32F403A/AT32F407.</p>
+        <p>The part is an STM32F4-class Cortex-M4, but the driver style is closer to STM32F1 Standard Peripheral Library than to HAL. Expect to write more flag loops and fewer one-liners.</p>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll("button.copy");
+
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function () {
+        var btn = this;
+        var block = document.getElementById(btn.getAttribute("data-copy"));
+        if (!block) return;
+
+        var text = block.innerText;
+        var done = function () {
+          btn.textContent = "Copied";
+          window.setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            selectBlock(block);
+            btn.textContent = "Select all";
+          });
+        } else {
+          selectBlock(block);
+          btn.textContent = "Select all";
+        }
+      });
+    }
+
+    function selectBlock(block) {
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(block);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) { /* selection is a fallback, not a guarantee */ }
+    }
+  })();
+</script>

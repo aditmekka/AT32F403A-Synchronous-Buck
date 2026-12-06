@@ -1,0 +1,35 @@
+# Build output (CMake / Ninja, AT32 WorkBench)
+build/
+cmake-build-*/
+compile_commands.json
+*.elf
+*.map
+*.hex
+*.bin
+*.lst
+*.o
+*.obj
+*.d
+*.su
+*.dep
+
+# VS Code: per-user paths and tool state
+.vscode/
+.cache/
+.clangd/
+
+# Editor and OS junk
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backups created while editing generated code
+*.bak
+*.orig
+*.tmp
+
+# Local AI assistant state
+.claude/settings.local.json
+.claude/worktrees/
