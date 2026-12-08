@@ -1,0 +1,13 @@
+# LTspice simulation output — regenerated every run, never commit.
+# Waveform data in particular gets very large.
+*.raw
+*.log
+*.op
+*.fft
+*.net
+*.tmp
+*.bak
+*.backup
+
+# Sources in this directory stay tracked: *.asc, *.lib, *.mod, *.sub, *.asy
+# and *.plt (plot settings worth sharing).

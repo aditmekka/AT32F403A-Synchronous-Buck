@@ -62,7 +62,7 @@
   *         - apb1clk             = 120000000
   *         - apb2div             = 2
   *         - apb2clk             = 120000000
-  *         - pll_mult            = 30
+  *         - pll_mult            = 15
   *         - pll_range           = GT72MHZ (greater than 72 mhz)
   * @param  none
   * @retval none
@@ -97,7 +97,7 @@ void wk_system_clock_config(void)
   }
 
   /* config pll clock resource */
-  crm_pll_config(CRM_PLL_SOURCE_HEXT, CRM_PLL_MULT_30, CRM_PLL_OUTPUT_RANGE_GT72MHZ);
+  crm_pll_config(CRM_PLL_SOURCE_HEXT, CRM_PLL_MULT_15, CRM_PLL_OUTPUT_RANGE_GT72MHZ);
 
   /* enable pll */
   crm_clock_source_enable(CRM_CLOCK_SOURCE_PLL, TRUE);
@@ -150,9 +150,6 @@ void wk_periph_clock_config(void)
   /* enable gpiob periph clock */
   crm_periph_clock_enable(CRM_GPIOB_PERIPH_CLOCK, TRUE);
 
-  /* enable gpioc periph clock */
-  crm_periph_clock_enable(CRM_GPIOC_PERIPH_CLOCK, TRUE);
-
   /* enable gpiod periph clock */
   crm_periph_clock_enable(CRM_GPIOD_PERIPH_CLOCK, TRUE);
 
@@ -165,11 +162,17 @@ void wk_periph_clock_config(void)
   /* enable usart1 periph clock */
   crm_periph_clock_enable(CRM_USART1_PERIPH_CLOCK, TRUE);
 
+  /* enable acc periph clock */
+  crm_periph_clock_enable(CRM_ACC_PERIPH_CLOCK, TRUE);
+
   /* enable tmr2 periph clock */
   crm_periph_clock_enable(CRM_TMR2_PERIPH_CLOCK, TRUE);
 
   /* enable i2c1 periph clock */
   crm_periph_clock_enable(CRM_I2C1_PERIPH_CLOCK, TRUE);
+
+  /* enable usb periph clock */
+  crm_periph_clock_enable(CRM_USB_PERIPH_CLOCK, TRUE);
 }
 
 /**
@@ -188,6 +191,7 @@ void wk_nvic_config(void)
   NVIC_SetPriority(DebugMonitor_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
   NVIC_SetPriority(PendSV_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 0, 0));
   NVIC_SetPriority(SysTick_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 15, 0));
+  nvic_irq_enable(USBFS_MAPL_IRQn, 0, 0);
 }
 
 /* add user code begin 1 */

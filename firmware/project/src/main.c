@@ -14,12 +14,14 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "at32f403a_407_wk_config.h"
+#include "wk_acc.h"
 #include "wk_adc.h"
 #include "wk_debug.h"
 #include "wk_i2c.h"
 #include "wk_tmr.h"
 #include "wk_usart.h"
-#include "wk_gpio.h"
+#include "wk_usbfs.h"
+#include "usb_app.h"
 #include "wk_system.h"
 
 /* private includes ----------------------------------------------------------*/
@@ -84,9 +86,6 @@ int main(void)
      void wk_delay_ms(uint32_t delay); */
   wk_timebase_init();
 
-  /* init gpio function. */
-  wk_gpio_config();
-
   /* init adc1 function. */
   wk_adc1_init();
 
@@ -102,6 +101,15 @@ int main(void)
   /* init tmr2 function. */
   wk_tmr2_init();
 
+  /* init acc function. */
+  wk_acc_init();
+
+  /* init usbfs function. */
+  wk_usbfs_init();
+
+  /* init usb app function. */
+  wk_usb_app_init();
+
   /* add user code begin 2 */
     buck_cfg_t cfg = { .coil_l0_h = 0.0001f, .boot_refresh_ns = 2000.f, .rect_offset_ns = 0.f};
     buck_init(&cfg);
@@ -110,6 +118,8 @@ int main(void)
 
   while(1)
   {
+    wk_usb_app_task();
+
     /* add user code begin 3 */
 
     /* add user code end 3 */

@@ -14,6 +14,7 @@
 
 /* includes ------------------------------------------------------------------*/
 #include "at32f403a_407_int.h"
+#include "usb_app.h"
 /* private includes ----------------------------------------------------------*/
 /* add user code begin private includes */
 
@@ -207,6 +208,24 @@ void SysTick_Handler(void)
   /* add user code begin SysTick_IRQ 1 */
 
   /* add user code end SysTick_IRQ 1 */
+}
+
+/**
+  * @brief  this function handles USB Map Low handler.
+  * @param  none
+  * @retval none
+  */
+void USBFS_MAPL_IRQHandler(void)
+{
+  /* add user code begin USBFS_MAPL_IRQ 0 */
+
+  /* add user code end USBFS_MAPL_IRQ 0 */
+
+  wk_usbfs_irq_handler();
+
+  /* add user code begin USBFS_MAPL_IRQ 1 */
+
+  /* add user code end USBFS_MAPL_IRQ 1 */
 }
 
 /* add user code begin 1 */

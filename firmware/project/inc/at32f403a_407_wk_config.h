@@ -103,8 +103,6 @@ extern "C" {
 /* add user code end dma define */
 
 /* Private defines -------------------------------------------------------------*/
-#define BUILTIN_LED_PIN    GPIO_PINS_13
-#define BUILTIN_LED_GPIO_PORT    GPIOC
 #define ADC_VIN_PIN    GPIO_PINS_0
 #define ADC_VIN_GPIO_PORT    GPIOA
 #define ADC_VOUT_PIN    GPIO_PINS_1

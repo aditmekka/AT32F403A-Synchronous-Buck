@@ -30,6 +30,26 @@ desktop.ini
 *.orig
 *.tmp
 
+# KiCad: local history is its own git repo, and locks/autosaves are per-session
+hardware/.history/
+history/
+*.kicad_prl
+*-backups/
+_autosave-*
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*.kicad_wks-bak
+fp-info-cache
+~*.lck
+
+# LTspice: generated netlists, logs and waveform data are rebuilt on every run.
+# sim/.gitignore keeps the same list next to the sources.
+*.raw
+*.op
+*.fft
+*.net
+*.log
+
 # Local AI assistant state
 .claude/settings.local.json
 .claude/worktrees/

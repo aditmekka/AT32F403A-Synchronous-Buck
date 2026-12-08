@@ -8,6 +8,11 @@
         <MCUName>AT32F403ACGU7</MCUName>
         <MCUPackage>QFN48</MCUPackage>
     </MCUInfo>
+    <ACC>
+        <Mode>
+            <ModeSub name="ACC_State" value="TRUE"/>
+        </Mode>
+    </ACC>
     <ADC1>
         <Mode>
             <ModeSub name="IN0" value="TRUE"/>
@@ -57,8 +62,8 @@
         <Parameters>
             <ParametersSub name="Period" value="2399"/>
             <ParametersSub name="Primary_TMR_output" value="TMR_PRIMARY_SEL_C2ORAW"/>
-            <ParametersSub name="OCMode_2" value="TMR_OUTPUT_CONTROL_PWM_MODE_B"/>
             <ParametersSub name="OCMode_1" value="TMR_OUTPUT_CONTROL_PWM_MODE_A"/>
+            <ParametersSub name="OCMode_2" value="TMR_OUTPUT_CONTROL_PWM_MODE_B"/>
         </Parameters>
     </TMR1>
     <TMR2>
@@ -82,6 +87,16 @@
             <ParametersSub name="RealBaudRate" value="115163"/>
         </Parameters>
     </USART1>
+    <USBFS>
+        <Mode>
+            <ModeSub name="Device" value="TRUE"/>
+        </Mode>
+    </USBFS>
+    <USB_DEVICE>
+        <Mode>
+            <ModeSub name="FS_Device" value="CDC"/>
+        </Mode>
+    </USB_DEVICE>
     <NVIC>
         <SysTick_Handler>1;15;0;0;0;1</SysTick_Handler>
         <FLASH_IRQHandler>0;0;0;0;0;0</FLASH_IRQHandler>
@@ -95,11 +110,12 @@
         <I2C1_EVT_IRQHandler>0;0;0;0;0;0</I2C1_EVT_IRQHandler>
         <I2C1_ERR_IRQHandler>0;0;0;0;0;0</I2C1_ERR_IRQHandler>
         <USART1_IRQHandler>0;0;0;0;0;0</USART1_IRQHandler>
+        <USBFSWakeUp_IRQHandler>0;0;0;0;0;0</USBFSWakeUp_IRQHandler>
+        <ACC_IRQHandler>0;0;0;0;0;0</ACC_IRQHandler>
+        <USBFS_MAPH_IRQHandler>0;0;0;0;0;0</USBFS_MAPH_IRQHandler>
+        <USBFS_MAPL_IRQHandler>1;0;0;0;0;1</USBFS_MAPL_IRQHandler>
     </NVIC>
     <GPIO>
-        <Signal SignalName="GPIO_Output" PinName="PC13">
-            <Parameters name="Label" value="BUILTIN_LED"/>
-        </Signal>
         <Signal SignalName="ADC1_IN0" PinName="PA0">
             <Parameters name="Label" value="ADC_VIN"/>
         </Signal>
@@ -115,11 +131,11 @@
     </GPIO>
     <ClockConfiguration>
         <rtcsel>0</rtcsel>
-        <hext>8.000000</hext>
+        <hext>16.000000</hext>
         <hextdiv>2</hextdiv>
         <pllhextdiv>0</pllhextdiv>
         <pllrcs>0</pllrcs>
-        <pllmult>30</pllmult>
+        <pllmult>15</pllmult>
         <sclkselect>1</sclkselect>
         <ahbdiv>1</ahbdiv>
         <apb1div>2</apb1div>
@@ -133,7 +149,6 @@
         <systicsel>8</systicsel>
     </ClockConfiguration>
     <PINInfo>
-        <PinSub pinname="PC13" signalname="GPIO_Output" signaltype="3"/>
         <PinSub pinname="PD0/HEXT_IN" signalname="CRM_HEXT_IN" signaltype="2"/>
         <PinSub pinname="PD1/HEXT_OUT" signalname="CRM_HEXT_OUT" signaltype="2"/>
         <PinSub pinname="PA0" signalname="ADC1_IN0" signaltype="2"/>
@@ -142,6 +157,8 @@
         <PinSub pinname="PB10" signalname="TMR2_CH3" signaltype="3"/>
         <PinSub pinname="PB13" signalname="TMR1_CH1C" signaltype="3"/>
         <PinSub pinname="PA9" signalname="TMR1_CH2" signaltype="2"/>
+        <PinSub pinname="PA11" signalname="USBFS_D-" signaltype="2"/>
+        <PinSub pinname="PA12" signalname="USBFS_D+" signaltype="2"/>
         <PinSub pinname="PA13" signalname="DEBUG_JTMS_SWDIO" signaltype="2"/>
         <PinSub pinname="PA14" signalname="DEBUG_JTCK_SWCLK" signaltype="2"/>
         <PinSub pinname="PB6" signalname="USART1_TX" signaltype="3"/>
@@ -151,7 +168,7 @@
     </PINInfo>
     <ProjectInfomation>
         <ProjectName>AT32F403A_Synchronous_Buck_DEM</ProjectName>
-        <ProjectLocation>C:/Users/aditr/Desktop/AT32_Workspace</ProjectLocation>
+        <ProjectLocation>C:/Users/Ashera 404/Desktop/git-clones/AT32F403A-Synchronous-Buck/firmware</ProjectLocation>
         <ToolchainIDE>CMake</ToolchainIDE>
         <ARMCompiler>0</ARMCompiler>
         <BackupCode>true</BackupCode>
@@ -171,11 +188,13 @@
         <RankSub RankNum="4" FixPosFlag="TRUE" FuncName="wk_debug_config" InstanceName="DEBUG" CodeSection="debug function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="7" FixPosFlag="TRUE" FuncName="wk_nvic_config" InstanceName="NVIC" CodeSection="config nvic" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="8" FixPosFlag="TRUE" FuncName="wk_timebase_init" InstanceName="SYSTEM" CodeSection="config timebase" MainDoNotCallFlag="FALSE"/>
-        <RankSub RankNum="9" FixPosFlag="TRUE" FuncName="wk_gpio_config" InstanceName="GPIO" CodeSection="gpio function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="12" FixPosFlag="FALSE" FuncName="wk_adc1_init" InstanceName="ADC1" CodeSection="adc1 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="32" FixPosFlag="FALSE" FuncName="wk_usart1_init" InstanceName="USART1" CodeSection="usart1 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="48" FixPosFlag="FALSE" FuncName="wk_i2c1_init" InstanceName="I2C1" CodeSection="i2c1 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="56" FixPosFlag="FALSE" FuncName="wk_tmr1_init" InstanceName="TMR1" CodeSection="tmr1 function" MainDoNotCallFlag="FALSE"/>
         <RankSub RankNum="57" FixPosFlag="FALSE" FuncName="wk_tmr2_init" InstanceName="TMR2" CodeSection="tmr2 function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="70" FixPosFlag="FALSE" FuncName="wk_acc_init" InstanceName="ACC" CodeSection="acc function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="71" FixPosFlag="FALSE" FuncName="wk_usbfs_init" InstanceName="USBFS" CodeSection="usbfs function" MainDoNotCallFlag="FALSE"/>
+        <RankSub RankNum="78" FixPosFlag="FALSE" FuncName="wk_usb_app_init" InstanceName="USB_DEVICE/USB_HOST" CodeSection="usb_app_init" MainDoNotCallFlag="FALSE"/>
     </FunctionRankInfo>
 </Root>

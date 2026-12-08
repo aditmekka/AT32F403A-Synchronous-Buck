@@ -14,6 +14,7 @@ set(WK_Include_Dirs
     ${CMAKE_SOURCE_DIR}/libraries/drivers/inc
     ${CMAKE_SOURCE_DIR}/libraries/cmsis/cm4/core_support
     ${CMAKE_SOURCE_DIR}/libraries/cmsis/cm4/device_support
+    ${CMAKE_SOURCE_DIR}/middlewares/usbd_drivers/inc
 )
 
 # AT32 WorkBench generated application sources
@@ -29,8 +30,12 @@ set(WK_Application_Src
     ${CMAKE_SOURCE_DIR}/project/src/wk_i2c.c
     ${CMAKE_SOURCE_DIR}/project/src/wk_tmr.c
     ${CMAKE_SOURCE_DIR}/project/src/wk_usart.c
-    ${CMAKE_SOURCE_DIR}/project/src/wk_gpio.c
+    ${CMAKE_SOURCE_DIR}/project/src/wk_acc.c
+    ${CMAKE_SOURCE_DIR}/project/src/wk_usbfs.c
     ${CMAKE_SOURCE_DIR}/startup_at32f403a_407.s
+    ${CMAKE_SOURCE_DIR}/project/src/usb_app.c
+    ${CMAKE_SOURCE_DIR}/project/src/cdc_class.c
+    ${CMAKE_SOURCE_DIR}/project/src/cdc_desc.c
 )
 
 # AT32 Drivers
@@ -44,11 +49,19 @@ set(AT32_Drivers_Src
     ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_pwc.c
     ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_adc.c
     ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_flash.c
+    ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_exint.c
     ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_misc.c
+    ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_usb.c
+    ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_acc.c
     ${CMAKE_SOURCE_DIR}/libraries/drivers/src/at32f403a_407_debug.c
 )
 
 # Drivers Middlewares
+set(USBD_Driver_Src
+    ${CMAKE_SOURCE_DIR}/middlewares/usbd_drivers/src/usbd_core.c
+    ${CMAKE_SOURCE_DIR}/middlewares/usbd_drivers/src/usbd_int.c
+    ${CMAKE_SOURCE_DIR}/middlewares/usbd_drivers/src/usbd_sdr.c
+)
 
 # Link directories setup
 set(WK_LINK_DIRS
@@ -58,6 +71,7 @@ set(WK_LINK_DIRS
 # Project static libraries
 set(WK_LINK_LIBS
     AT32_Drivers
+    USBD_Driver
 )
 
 # Interface library for includes and symbols
@@ -69,6 +83,11 @@ target_compile_definitions(at32_workbench INTERFACE ${WK_Defines_Syms})
 add_library(AT32_Drivers OBJECT)
 target_sources(AT32_Drivers PRIVATE ${AT32_Drivers_Src})
 target_link_libraries(AT32_Drivers PUBLIC at32_workbench)
+
+# Create USBD_Driver static library
+add_library(USBD_Driver OBJECT)
+target_sources(USBD_Driver PRIVATE ${USBD_Driver_Src})
+target_link_libraries(USBD_Driver PUBLIC at32_workbench)
 
 # Add AT32 WorkBench generated application sources to the project
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${WK_Application_Src})
